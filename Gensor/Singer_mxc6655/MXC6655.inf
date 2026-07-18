@@ -1,0 +1,92 @@
+/*++
+;
+;Copyright (c) Microsoft Corporation.  All rights reserved.
+;
+;Module Name:
+;    MXC6655.INF
+;
+;Abstract:
+;    INF file for installing the Sensors 2.0  Accelerometer Sample Driver
+;
+;--*/
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Sensor
+ClassGuid   = {5175D334-C371-4806-B3BA-71FD53C9258D}
+Provider    = %MSFT% ;Put the name of your company here
+CatalogFile = MXC6655.cat
+DriverVer = 08/20/2019,18.3.49.717
+
+[DestinationDirs]
+;12 == Windows\System32\Drivers\UMDF
+DefaultDestDir = 12,UMDF
+
+[SourceDisksNames]
+1 = %MediaDescription%,,,""
+
+[SourceDisksFiles]
+MXC6655.dll   = 1,,
+
+[Manufacturer]
+%MSFT% = MXC6655_Device, NTamd64
+
+
+;*******************************
+; MXC6655 Install Section
+;*******************************
+
+[MXC6655_Device.NTamd64]
+; DisplayName       Section          DeviceId
+; -----------       -------          --------
+%MXC6655_DevDesc% = MXC6655_Inst, ACPI\MXC6655
+
+[MXC6655_Inst.NT]
+CopyFiles = MXC6655DriverCopy
+
+[MXC6655_Inst.NT.hw]
+
+[MXC6655DriverCopy]
+MXC6655.dll
+
+;-------------- Service installation
+
+[MXC6655_Inst.NT.Services]
+AddService = WUDFRd,0x000001fa,WUDFRD_ServiceInstall
+
+[MXC6655_Inst.NT.CoInstallers]
+AddReg = CoInstallers_AddReg
+
+[WUDFRD_ServiceInstall]
+DisplayName   = %WudfRdDisplayName%
+ServiceType   = %SERVICE_KERNEL_DRIVER%
+StartType     = %SERVICE_DEMAND_START%
+ErrorControl  = %SERVICE_ERROR_NORMAL%
+ServiceBinary = %12%\WUDFRd.sys
+
+;-------------- WDF specific section
+
+[MXC6655_Inst.NT.Wdf]
+UmdfService              = MXC6655, MXC6655_Install
+UmdfServiceOrder         = MXC6655
+UmdfDirectHardwareAccess = AllowDirectHardwareAccess
+UmdfFileObjectPolicy     = AllowNullAndUnknownFileObjects
+UmdfFsContextUsePolicy   = CannotUseFsContexts
+
+[MXC6655_Install]
+UmdfLibraryVersion       = 2.15.0
+ServiceBinary            = %12%\UMDF\MXC6655.dll
+UmdfExtensions           = SensorsCx0102
+
+[CoInstallers_AddReg]
+HKR,,CoInstallers32,0x00010000,"WudfCoinstaller.dll"
+
+[Strings]
+MediaDescription         = "MXC6655 accelerometer Driver"
+MSFT                     = "MEMSIC"
+MXC6655_DevDesc          = "Memsic Accelerometer MXC6655"
+WudfRdDisplayName        = "Windows Driver Foundation - User-mode Driver Framework Reflector"
+
+SERVICE_KERNEL_DRIVER    = 1
+SERVICE_DEMAND_START     = 3
+SERVICE_ERROR_NORMAL     = 1
